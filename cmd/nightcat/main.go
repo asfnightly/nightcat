@@ -77,6 +77,10 @@ func run(configPath string) error {
 			resp.Header.Del("Server")
 			resp.Header.Del("X-Powered-By")
 			resp.Header.Del("X-AspNet-Version")
+			resp.Header.Set("X-Content-Type-Options", "nosniff")
+			resp.Header.Set("X-Frame-Options", "DENY")
+			resp.Header.Set("Referrer-Policy", "no-referrer")
+			resp.Header.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
 			return nil
 		}
 		proxy.Director = func(req *http.Request) {

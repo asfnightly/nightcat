@@ -17,7 +17,7 @@ Nightcat is an early, community-built project inspired by the idea of a friendli
 
 ## Quick start
 
-Requires Go 1.23 or newer.
+Requires Go 1.27 or newer.
 
 ```sh
 cp nightcat.example.json nightcat.json
