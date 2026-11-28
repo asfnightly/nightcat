@@ -1,3 +1,3 @@
-module github.com/uwudiller/nightcat
+module github.com/asfnightcat/nightcat
 
 go 1.27
