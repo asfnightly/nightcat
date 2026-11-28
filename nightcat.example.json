@@ -1,0 +1,17 @@
+{
+  "listen": "127.0.0.1:8080",
+  "read_header_timeout": "5s",
+  "idle_timeout": "60s",
+  "max_header_bytes": 1048576,
+  "hide_server_header": true,
+  "forward_client_ip": false,
+  "trust_proxy_headers": false,
+  "allow_private_targets": true,
+  "health_token": "",
+  "routes": [
+    {
+      "host": "/",
+      "target": "http://127.0.0.1:3000"
+    }
+  ]
+}

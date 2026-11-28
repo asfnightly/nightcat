@@ -1,0 +1,23 @@
+services:
+  nightcat:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./nightcat.json:/etc/nightcat/nightcat.json:ro
+    networks:
+      - edge
+      - backend
+  app:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    expose: ["80"]
+    networks: [backend]
+networks:
+  edge: {}
+  backend:
+    internal: true
