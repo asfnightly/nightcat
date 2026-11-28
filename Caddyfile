@@ -1,0 +1,2 @@
+{$NIGHTCAT_DOMAIN}
+reverse_proxy nightcat:8080

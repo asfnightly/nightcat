@@ -6,3 +6,6 @@ SECURITY.md
 docs
 logo.png
 nightcat.json
+.env
+.env.example
+Caddyfile

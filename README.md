@@ -42,7 +42,7 @@ Copy-Item nightcat.example.json nightcat.json
 docker compose up --build -d
 ```
 
-The sample Compose file binds Nightcat to localhost, serves the no-design Hello World page from `docs/hello-world`, and keeps the app on an internal Docker network. Replace the sample app with your own service and keep it off public ports. Put a TLS edge proxy in front of Nightcat for public HTTPS traffic.
+The sample Compose file binds Nightcat to localhost, serves the no-design Hello World page from `docs/hello-world`, and keeps the app on an internal Docker network. Replace the sample app with your own service and keep it off public ports. The deployment guide explains Cloudflare Tunnel and direct router port forwarding with HTTPS through Caddy.
 
 ## Configuration
 
@@ -69,7 +69,7 @@ Nightcat does not provide TLS termination, authentication, a web application fir
 
 ## Deploying
 
-The repository includes CI and a GitHub Actions workflow that publishes `ghcr.io/uwudiller/nightcat` as a multi-architecture container when a `vX.Y.Z` tag is pushed. Follow [`docs/deployment.md`](docs/deployment.md) for Cloudflare Tunnel and host deployment instructions. Publishing a container does not provision a server: choose a host, configure DNS/TLS, and restrict origin ingress there.
+The repository includes CI and a GitHub Actions workflow that publishes `ghcr.io/asfnightly/nightcat` as a multi-architecture container when a `vX.Y.Z` tag is pushed. Follow [`docs/deployment.md`](docs/deployment.md) for Cloudflare Tunnel, router port forwarding, and host deployment instructions. Publishing a container does not provision a server: choose a host, configure DNS/TLS, and restrict origin ingress there.
 
 For a quick public demo, Cloudflare's temporary Quick Tunnel can point at `http://localhost:8080`; for a stable hostname, use the included `cloudflared` Compose profile and a remotely managed tunnel token. The exact steps are in the deployment guide.
 

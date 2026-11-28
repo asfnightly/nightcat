@@ -58,6 +58,28 @@ The tunnel container has no published host ports. To stop it while leaving the l
 
 For a temporary development link without a named tunnel, start the local Compose stack, install `cloudflared`, then run `cloudflared tunnel --url http://localhost:8080`. Anyone with the temporary `trycloudflare.com` URL can access it, and the URL changes when restarted. Cloudflare documents [Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) as for testing and development only.
 
+### Router port forwarding with HTTPS
+
+Use this when you want your router to send internet traffic directly to your home server. This exposes your home's public IP through DNS. If keeping that IP out of public DNS is important, use Cloudflare Tunnel instead.
+
+The included Caddy profile provides HTTPS in front of Nightcat. Caddy obtains and renews certificates automatically when the domain points to your public IP and it can reach ports 80 and 443; see [Caddy's HTTPS quick-start](https://caddyserver.com/docs/quick-starts/https).
+
+1. You need a domain name and a public IP address. Create an `A` record for the hostname pointing to your router's public IPv4 address. If using IPv6, configure an `AAAA` record and the router's IPv6 firewall too. If your ISP uses CGNAT or blocks inbound ports, direct port forwarding won't work; use a tunnel or ask the ISP for a public address.
+2. Give the computer running Docker a reserved LAN address in your router's DHCP settings.
+3. Copy `.env.example` to `.env` and set `NIGHTCAT_DOMAIN` to your real hostname. `CLOUDFLARE_TUNNEL_TOKEN` can remain blank for this method.
+4. In the router, forward **TCP 80** and **TCP 443** from the internet to the Docker computer's LAN address on the same ports. Optionally forward **UDP 443** for HTTP/3. Allow these ports through the computer's firewall. Do not forward port 8080 or the app's port.
+5. Start Caddy and Nightcat:
+
+   ```sh
+   cp nightcat.example.json nightcat.json
+   docker compose --profile port-forward up --build -d
+   docker compose logs -f caddy
+   ```
+
+6. When Caddy reports a certificate is ready, visit `https://your-hostname/` and `https://your-hostname/nightcat` from a device outside your home network (for example, using mobile data).
+
+If ports 80/443 are already used, don't start this profile. Put your existing HTTPS edge on the `edge` Docker network and configure it to send requests to `nightcat:8080`.
+
 ## 2. Create a config
 
 Copy `nightcat.example.json` to `nightcat.json`, which is excluded from the Docker build context. For a native run, set `listen` to `127.0.0.1:8080`; for Compose, keep `0.0.0.0:8080` inside the container (Compose publishes the port only on host loopback). Use fixed upstream routes and the smallest set of enabled forwarding headers. Keep `forward_client_ip` disabled unless the application needs the direct peer address.
@@ -80,7 +102,7 @@ docker compose up --build -d
 docker compose logs -f nightcat
 ```
 
-Before production, replace the sample `app` service, define resource limits and log handling, pin images to reviewed versions/digests, and place the TLS edge on the same private network. The sample publishes Nightcat on host loopback only while letting `cloudflared` reach it on a private Docker network. Do not change the host binding to `0.0.0.0:8080` unless a firewall restricts access.
+Before production, replace the sample `app` service, define resource limits and log handling, pin images to reviewed versions/digests, and use one TLS edge on the same private network. The sample publishes Nightcat on host loopback only while letting `cloudflared` or Caddy reach it on a private Docker network. Do not change the host binding to `0.0.0.0:8080` unless a firewall restricts access.
 
 ## 4. Keep the origin private
 
@@ -96,7 +118,7 @@ If the application was previously exposed, rotate its public IP where possible. 
 
 ## 5. Release container
 
-The GitHub Actions workflow publishes `ghcr.io/uwudiller/nightcat:<tag>` for `linux/amd64` and `linux/arm64` when a version tag like `v1.0.0` is pushed. It uses the repository's `GITHUB_TOKEN`; no registry password is stored in the repository. Review CI and the image before deploying. Pull by version tag or immutable digest, not `latest`, for repeatable deployments.
+The GitHub Actions workflow publishes `ghcr.io/asfnightly/nightcat:<tag>` for `linux/amd64` and `linux/arm64` when a version tag like `v1.0.0` is pushed. It uses the repository's `GITHUB_TOKEN`; no registry password is stored in the repository. Review CI and the image before deploying. Pull by version tag or immutable digest, not `latest`, for repeatable deployments.
 
 This workflow publishes an image to GitHub Container Registry. It does not log into a server or deploy to a hosting provider. A live deployment also needs a host, DNS, TLS, firewall rules, and platform credentials. Add a provider-specific deployment workflow only after choosing that infrastructure, keeping credentials in GitHub Actions secrets or the provider's secret manager.
 
