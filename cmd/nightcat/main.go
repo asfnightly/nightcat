@@ -25,6 +25,7 @@ import (
 )
 
 // Keep the built-in page separate from the unchanged repository welcome page.
+//
 //go:embed static/index.html
 var mainPage []byte
 

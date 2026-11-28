@@ -15,6 +15,6 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-      - run: gofmt -d cmd/nightcat/main.go
+      - run: test -z "$(gofmt -l cmd/nightcat/main.go)"
       - run: go vet ./...
       - run: go build ./...
