@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nightcat/1.0x</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #fff;
+    color: #333;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+}
+
+.topbar {
+    height: 7px;
+    background: #e58b24;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 35px;
+    border-bottom: 1px solid #ccc;
+}
+
+.cat-logo {
+    width: 85px;
+    height: 85px;
+    object-fit: contain;
+}
+
+.header h1 {
+    font-size: 28px;
+    font-weight: normal;
+    margin: 0;
+    color: #333;
+}
+
+.header h1 span {
+    color: #b36a20;
+}
+
+main {
+    max-width: 1000px;
+    margin: 35px auto;
+    padding: 0 25px;
+}
+
+h2 {
+    font-size: 23px;
+    font-weight: normal;
+    border-bottom: 2px solid #d88a2b;
+    padding-bottom: 12px;
+    margin-bottom: 25px;
+}
+
+.intro {
+    line-height: 1.7;
+    margin-bottom: 35px;
+}
+
+.section {
+    margin-bottom: 30px;
+}
+
+.section h3 {
+    font-size: 18px;
+    font-weight: normal;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 9px;
+}
+
+.section p {
+    line-height: 1.6;
+}
+
+code {
+    display: block;
+    background: #eee;
+    padding: 12px;
+    margin: 15px 0;
+    font-family: monospace;
+    overflow-x: auto;
+}
+
+.status {
+    display: inline-block;
+    color: #398443;
+    font-weight: bold;
+}
+
+footer {
+    border-top: 1px solid #ccc;
+    text-align: center;
+    padding: 20px;
+    color: #777;
+    font-size: 12px;
+    margin-top: 55px;
+}
+
+@media(max-width: 600px) {
+    .header {
+        padding: 15px;
+    }
+
+    .header h1 {
+        font-size: 22px;
+    }
+
+    .cat-logo {
+        width: 65px;
+        height: 65px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar"></div>
+
+<header class="header">
+    <img
+        class="cat-logo"
+        src="https://tomcat.apache.org/res/images/tomcat.png"
+        alt="Nightcat logo"
+    >
+
+    <h1>Nightcat<span>/1.0x</span></h1>
+</header>
+
+<main>
+
+    <h2>Welcome to Nightcat!</h2>
+
+    <div class="intro">
+        <strong>
+            If you're seeing this page, Nightcat is successfully
+            installed and running. Congratulations!
+        </strong>
+
+        <p>
+            This is the default Nightcat welcome page.
+            Your web server is online and ready to serve content.
+        </p>
+
+        <p>
+            You can now configure your server, deploy applications,
+            or start building your website.
+        </p>
+    </div>
+
+    <section class="section">
+        <h3>Server Information</h3>
+
+        <p><strong>Server:</strong> Nightcat</p>
+        <p><strong>Version:</strong> 1.0x</p>
+
+    </section>
+
+    <section class="section">
+        <h3>Getting Started</h3>
+
+        <p>
+            Your Nightcat server is ready!
+            Replace this welcome page with your own website
+            whenever you're ready.
+        </p>
+    </section>
+
+</main>
+
+<footer>
+    Powered by Nightcat/1.0x
+</footer>
+
+</body>
+</html>

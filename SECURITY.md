@@ -19,7 +19,6 @@ The Compose example publishes Nightcat only on `127.0.0.1` and puts the sample a
 - Routes are explicit configuration entries; clients cannot choose arbitrary upstreams.
 - Private and special-use upstream addresses are rejected by default. Enable `allow_private_targets` only when every configured upstream is trusted and the proxy is isolated. This option is required by the local Compose example.
 - `forward_client_ip` is off by default. Enabling it reveals client addresses to the upstream.
-- `trust_proxy_headers` does not trust client-supplied forwarded values; Nightcat derives protocol from its own TLS connection. Terminate TLS upstream of Nightcat and configure HTTPS at the edge as documented.
 - Health checks can be protected by setting a SHA-256 hex digest in `health_token`. Keep the original token secret.
 - Do not expose the health route publicly without a token or network restriction.
 

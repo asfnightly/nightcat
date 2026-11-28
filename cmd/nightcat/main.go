@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"crypto/subtle"
+	_ "embed"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -23,6 +24,10 @@ import (
 	"time"
 )
 
+// Keep the built-in page separate from the unchanged repository welcome page.
+//go:embed static/index.html
+var mainPage []byte
+
 type routeConfig struct {
 	Host   string `json:"host"`
 	Target string `json:"target"`
@@ -35,7 +40,6 @@ type config struct {
 	MaxHeaderBytes     int           `json:"max_header_bytes"`
 	HideServerHeader   bool          `json:"hide_server_header"`
 	ForwardClientIP    bool          `json:"forward_client_ip"`
-	TrustProxyHeaders  bool          `json:"trust_proxy_headers"`
 	AllowPrivateTarget bool          `json:"allow_private_targets"`
 	HealthToken        string        `json:"health_token"`
 	Routes             []routeConfig `json:"routes"`
@@ -97,14 +101,15 @@ func run(configPath string) error {
 			if cfg.ForwardClientIP {
 				req.Header.Set("X-Real-IP", clientIP(req))
 			}
-			if cfg.TrustProxyHeaders {
-				if proto := trustedProto(req); proto != "" {
-					req.Header.Set("X-Forwarded-Proto", proto)
-				}
-			}
 		}
 		mux.Handle(route.Host, proxy)
 	}
+	mux.HandleFunc("GET /nightcat", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(mainPage)
+	})
 
 	health := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if cfg.HealthToken != "" {
@@ -165,6 +170,9 @@ func validateConfig(cfg *config) error {
 	for _, route := range cfg.Routes {
 		if !strings.HasPrefix(route.Host, "/") || strings.ContainsAny(route.Host, "?#") || seen[route.Host] {
 			return fmt.Errorf("route host %q must be a unique path pattern beginning with /", route.Host)
+		}
+		if route.Host == "/nightcat" {
+			return fmt.Errorf("route pattern /nightcat is reserved for the built-in Nightcat page")
 		}
 		seen[route.Host] = true
 		target, err := url.Parse(route.Target)
@@ -230,13 +238,6 @@ func clientIP(r *http.Request) string {
 		return host
 	}
 	return r.RemoteAddr
-}
-
-func trustedProto(r *http.Request) string {
-	if r.TLS != nil {
-		return "https"
-	}
-	return "http"
 }
 
 func singleJoiningSlash(a, b string) string {

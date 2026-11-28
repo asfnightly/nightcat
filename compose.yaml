@@ -9,6 +9,7 @@ services:
       - "127.0.0.1:8080:8080"
     volumes:
       - ./nightcat.json:/etc/nightcat/nightcat.json:ro
+    depends_on: [app]
     networks:
       - edge
       - backend
@@ -16,7 +17,18 @@ services:
     image: nginx:stable-alpine
     restart: unless-stopped
     expose: ["80"]
+    volumes:
+      - ./docs/hello-world:/usr/share/nginx/html:ro
     networks: [backend]
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: [cloudflare]
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on: [nightcat]
+    networks: [edge]
 networks:
   edge: {}
   backend:
